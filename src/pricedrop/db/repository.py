@@ -44,9 +44,10 @@ class SQLiteRepository:
             FROM price_snapshots ps
             JOIN products p ON p.id = ps.product_id
             WHERE p.provider_product_id = ?
+              AND ps.captured_at >= datetime('now', ? || ' days')
             ORDER BY ps.id ASC
             """,
-            (product_id,),
+            (product_id, -days),
         ).fetchall()
         return [row[0] for row in rows]
 
@@ -59,9 +60,10 @@ class SQLiteRepository:
             WHERE p.provider_product_id = ?
               AND dd.status = 'published'
               AND dd.price <= ?
+              AND dd.captured_at >= datetime('now', ? || ' days')
             LIMIT 1
             """,
-            (product_id, price),
+            (product_id, price, -days),
         ).fetchone()
         return row is not None
 
